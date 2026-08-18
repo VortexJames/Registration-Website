@@ -5,7 +5,7 @@ import Image from "next/image";
 
 // ─── Configuration ──────────────────────────────────────────────────────────
 // Replace this with your deployed Google Apps Script Web App URL.
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxNdWpUEiWBMq0YKDo9wtrQvGgjQCHB-SjQwzTknX8PXpCOkNCo1n4YdfPBr3POiAZLrg/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyc4SdIbPrl8yETiE57CK2ufiKOj6yUzfmRmvArvvqeLbdZ9RmnmFut77f8--HGu3I3kQ/exec";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 type FormState = "idle" | "loading" | "success" | "error";
