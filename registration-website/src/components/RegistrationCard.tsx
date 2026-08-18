@@ -5,7 +5,7 @@ import Image from "next/image";
 
 // ─── Configuration ──────────────────────────────────────────────────────────
 // Replace this with your deployed Google Apps Script Web App URL.
-const SCRIPT_URL = "YOUR_APPS_SCRIPT_URL_HERE";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxNdWpUEiWBMq0YKDo9wtrQvGgjQCHB-SjQwzTknX8PXpCOkNCo1n4YdfPBr3POiAZLrg/exec";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 type FormState = "idle" | "loading" | "success" | "error";
@@ -230,7 +230,7 @@ export default function RegistrationCard() {
       <div className="px-8 pt-8 pb-6">
         {/* Event badge */}
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold tracking-widest uppercase mb-5"
-             style={{ background: "rgba(167,139,250,0.12)", border: "1px solid rgba(167,139,250,0.3)", color: "var(--accent)" }}>
+          style={{ background: "rgba(167,139,250,0.12)", border: "1px solid rgba(167,139,250,0.3)", color: "var(--accent)" }}>
           <span className="w-1.5 h-1.5 rounded-full bg-violet-400 animate-pulse" aria-hidden="true" />
           Live Event · Sep 12, 2026
         </div>
@@ -331,7 +331,7 @@ export default function RegistrationCard() {
             <>
               {/* Arrow icon */}
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                   stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M5 12h14M12 5l7 7-7 7" />
               </svg>
               Complete Registration
