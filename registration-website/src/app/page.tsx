@@ -1,75 +1,19 @@
 import Link from "next/link";
 import Image from "next/image";
 import RegistrationCard from "@/components/RegistrationCard";
-
-// ─── Data ─────────────────────────────────────────────────────────────────────
-
-const NAV_LINKS = [
-  { label: "About",     href: "#about"     },
-  { label: "Schedule",  href: "#schedule"  },
-  { label: "Speakers",  href: "#speakers"  },
-  { label: "Venue",     href: "#venue"     },
-];
-
-const STATS = [
-  { value: "12,000+", label: "Attendees" },
-  { value: "200+",    label: "Speakers"  },
-  { value: "48",      label: "Sessions"  },
-  { value: "3",       label: "Days"      },
-];
-
-const HIGHLIGHTS = [
-  {
-    icon: "🧠",
-    title: "AI & Deep Tech Keynotes",
-    desc: "Hear directly from the researchers and founders redefining intelligence — from LLM architecture to autonomous agents in production.",
-    accent: "#a78bfa",
-    glow: "rgba(167,139,250,0.15)",
-  },
-  {
-    icon: "🌐",
-    title: "Web3 & Decentralised Future",
-    desc: "From zero-knowledge proofs to real-world asset tokenization — explore where the next internet is being built.",
-    accent: "#38bdf8",
-    glow: "rgba(56,189,248,0.12)",
-  },
-  {
-    icon: "🤝",
-    title: "Curated Networking",
-    desc: "Structured roundtables, investor meet-ups, and a dedicated networking floor connecting 12,000+ builders, founders, and executives.",
-    accent: "#34d399",
-    glow: "rgba(52,211,153,0.12)",
-  },
-  {
-    icon: "🎟️",
-    title: "Free Digital Pass",
-    desc: "Register today and receive an instant QR-coded digital pass via email. No printer needed — just scan and walk in.",
-    accent: "#f0abfc",
-    glow: "rgba(240,171,252,0.12)",
-  },
-];
-
-const SCHEDULE = [
-  { time: "08:00",  label: "Doors Open & Registration" },
-  { time: "09:00",  label: "Opening Keynote — The AI-First Decade" },
-  { time: "10:30",  label: "Morning Sessions: AI · Web3 · Product" },
-  { time: "12:30",  label: "Networking Lunch & Expo Hall" },
-  { time: "14:00",  label: "Workshops & Investor Roundtables" },
-  { time: "16:00",  label: "Panel: Building the Next 100M-User Product" },
-  { time: "17:30",  label: "Closing Keynote & Awards" },
-  { time: "18:30",  label: "After-Party & Networking Reception" },
-];
+import { eventConfig } from "@config/event.config";
 
 // ─── Logo mark ────────────────────────────────────────────────────────────────
 function LogoMark({ size = 28 }: { size?: number }) {
+  const { primaryColor, accentColor } = eventConfig.theme;
   return (
     <svg aria-hidden="true" width={size} height={size} viewBox="0 0 32 32" fill="none">
       <polygon points="16,2 29,9 29,23 16,30 3,23 3,9" fill="none" stroke="url(#lg)" strokeWidth="2" />
       <polygon points="16,8 23,12 23,20 16,24 9,20 9,12" fill="url(#lg)" opacity="0.35" />
       <defs>
         <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#a78bfa" />
-          <stop offset="100%" stopColor="#f0abfc" />
+          <stop offset="0%"   stopColor={primaryColor} />
+          <stop offset="100%" stopColor={accentColor} />
         </linearGradient>
       </defs>
     </svg>
@@ -78,6 +22,38 @@ function LogoMark({ size = 28 }: { size?: number }) {
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function Home() {
+  const {
+    name,
+    date,
+    dateShort,
+    venue,
+    venueAddress,
+    venueMapsUrl,
+    contactEmail,
+    organizerName,
+    year,
+    theme,
+    stats,
+    heroPills,
+    navLinks,
+    highlights,
+    schedule,
+    highlightsSectionTitle,
+    highlightsSectionTitleAccent,
+    highlightsSectionSubtitle,
+    scheduleSectionLabel,
+    scheduleSectionSubtitle,
+    heroHeadline,
+    heroHeadlineAccent,
+    heroPrimaryCtaLabel,
+    heroSecondaryCtaLabel,
+    description,
+    registrationCardCapacityNote,
+  } = eventConfig;
+
+  const { primaryColor, accentColor } = theme;
+  const gradientStyle = `linear-gradient(90deg,${primaryColor},${accentColor})`;
+
   return (
     <main className="relative min-h-dvh flex flex-col overflow-x-hidden bg-[#08080f] text-[#f1f0ff]">
 
@@ -108,8 +84,8 @@ export default function Home() {
           <a href="/" className="flex items-center gap-2.5 shrink-0 select-none">
             <LogoMark />
             <span className="text-base font-bold tracking-tight"
-              style={{ background: "linear-gradient(90deg,#a78bfa,#f0abfc)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-              Summit 2026
+              style={{ background: gradientStyle, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+              {name}
             </span>
             {/* Live registration badge */}
             <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-widest uppercase"
@@ -121,7 +97,7 @@ export default function Home() {
 
           {/* Centre nav */}
           <nav aria-label="Site navigation" className="hidden lg:flex items-center gap-1">
-            {NAV_LINKS.map(({ label, href }) => (
+            {navLinks.map(({ label, href }) => (
               <a key={label} href={href}
                 className="px-4 py-2 text-sm font-medium rounded-lg transition-colors hover:text-white hover:bg-white/5"
                 style={{ color: "rgba(200,195,230,0.7)" }}>
@@ -156,11 +132,7 @@ export default function Home() {
 
             {/* Metadata pill bar */}
             <div className="flex flex-wrap gap-2">
-              {[
-                { icon: "📅", label: "Sep 12–14, 2026" },
-                { icon: "📍", label: "San Francisco, CA" },
-                { icon: "🎟️", label: "Free · Limited Passes" },
-              ].map(({ icon, label }) => (
+              {heroPills.map(({ icon, label }) => (
                 <span key={label}
                   className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold"
                   style={{ background: "rgba(167,139,250,0.09)", border: "1px solid rgba(167,139,250,0.22)", color: "#c4b5fd" }}>
@@ -171,15 +143,15 @@ export default function Home() {
 
             {/* Headline */}
             <h2 className="text-5xl sm:text-6xl xl:text-7xl font-extrabold leading-[1.04] tracking-tight text-white">
-              The Future{" "}
+              {heroHeadline}{" "}
               <span className="text-transparent bg-clip-text"
-                style={{ backgroundImage: "linear-gradient(135deg,#a78bfa 0%,#f0abfc 50%,#818cf8 100%)" }}>
-                Starts Here.
+                style={{ backgroundImage: `linear-gradient(135deg,${primaryColor} 0%,${accentColor} 50%,#818cf8 100%)` }}>
+                {heroHeadlineAccent}
               </span>
             </h2>
 
             <p className="text-lg leading-relaxed max-w-md" style={{ color: "#a09ec0" }}>
-              Three days. 200+ speakers. Groundbreaking talks on AI, Web3, and the next wave of product innovation — completely free.
+              {description}
             </p>
 
             {/* Dual CTAs */}
@@ -189,7 +161,7 @@ export default function Home() {
                   stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M5 12h14M12 5l7 7-7 7" />
                 </svg>
-                Claim Your Free Pass
+                {heroPrimaryCtaLabel}
               </a>
               <a href="#schedule"
                 className="inline-flex items-center gap-2 px-7 py-3 rounded-xl text-sm font-semibold transition-all"
@@ -198,16 +170,16 @@ export default function Home() {
                   border: "1.5px solid rgba(255,255,255,0.12)",
                   color: "#e0deff",
                 }}>
-                Explore Agenda
+                {heroSecondaryCtaLabel}
               </a>
             </div>
 
             {/* Stats row */}
             <div className="flex flex-wrap gap-8 pt-2 border-t" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
-              {STATS.map(({ value, label }) => (
+              {stats.map(({ value, label }) => (
                 <div key={label}>
                   <p className="text-2xl font-bold"
-                    style={{ background: "linear-gradient(90deg,#a78bfa,#f0abfc)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+                    style={{ background: gradientStyle, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
                     {value}
                   </p>
                   <p className="text-xs mt-0.5 font-medium" style={{ color: "#6d6a8a" }}>{label}</p>
@@ -227,7 +199,7 @@ export default function Home() {
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" aria-hidden="true" />
                     <p className="text-xs font-semibold" style={{ color: "#fbbf24" }}>
-                      Limited capacity — only 847 passes remaining
+                      {registrationCardCapacityNote}
                     </p>
                   </div>
                   <span className="shrink-0 flex items-center gap-1 text-xs font-semibold"
@@ -239,7 +211,7 @@ export default function Home() {
                     Instant QR Delivery
                   </span>
                 </div>
-                {/* The existing form — fully preserved */}
+                {/* The registration form */}
                 <RegistrationCard />
               </div>
             </div>
@@ -252,20 +224,23 @@ export default function Home() {
       ════════════════════════════════════ */}
       <section id="speakers" className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 py-20">
         <div className="text-center mb-12">
-          <p className="text-xs font-semibold tracking-widest uppercase mb-3" style={{ color: "#a78bfa" }}>
+          <p className="text-xs font-semibold tracking-widest uppercase mb-3" style={{ color: primaryColor }}>
             Why Attend
           </p>
           <h2 className="text-4xl font-extrabold text-white tracking-tight">
-            Unparalleled Value, <span className="text-transparent bg-clip-text"
-              style={{ backgroundImage: "linear-gradient(135deg,#a78bfa,#f0abfc)" }}>Zero Cost</span>
+            {highlightsSectionTitle}{" "}
+            <span className="text-transparent bg-clip-text"
+              style={{ backgroundImage: `linear-gradient(135deg,${primaryColor},${accentColor})` }}>
+              {highlightsSectionTitleAccent}
+            </span>
           </h2>
           <p className="mt-4 text-base max-w-xl mx-auto" style={{ color: "#a09ec0" }}>
-            Every pass includes full access to keynotes, workshops, the expo hall, and the evening networking reception.
+            {highlightsSectionSubtitle}
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          {HIGHLIGHTS.map(({ icon, title, desc, accent, glow }) => (
+          {highlights.map(({ icon, title, desc, accent, glow }) => (
             <div key={title}
               className="group relative flex flex-col gap-4 rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1"
               style={{
@@ -295,25 +270,27 @@ export default function Home() {
       ════════════════════════════════════ */}
       <section id="schedule" className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 py-20">
         <div className="text-center mb-12">
-          <p className="text-xs font-semibold tracking-widest uppercase mb-3" style={{ color: "#a78bfa" }}>Day 1 Overview</p>
+          <p className="text-xs font-semibold tracking-widest uppercase mb-3" style={{ color: primaryColor }}>
+            {scheduleSectionLabel}
+          </p>
           <h2 className="text-4xl font-extrabold text-white tracking-tight">Event Agenda</h2>
-          <p className="mt-4 text-base" style={{ color: "#a09ec0" }}>All times PDT · Full schedule released 2 weeks before the event.</p>
+          <p className="mt-4 text-base" style={{ color: "#a09ec0" }}>{scheduleSectionSubtitle}</p>
         </div>
 
         <div className="max-w-2xl mx-auto flex flex-col gap-0">
-          {SCHEDULE.map(({ time, label }, i) => (
+          {schedule.map(({ time, label }, i) => (
             <div key={i} className="flex gap-5 group">
               {/* Timeline line + dot */}
               <div className="flex flex-col items-center">
                 <div className="w-3 h-3 mt-1.5 rounded-full shrink-0 border-2 transition-colors duration-200"
                   style={{ borderColor: "rgba(167,139,250,0.5)", background: "#08080f" }}
                   aria-hidden="true" />
-                {i < SCHEDULE.length - 1 && (
+                {i < schedule.length - 1 && (
                   <div className="w-px flex-1 mt-1" style={{ background: "rgba(255,255,255,0.07)" }} />
                 )}
               </div>
               {/* Content */}
-              <div className={`pb-7 ${i === SCHEDULE.length - 1 ? "pb-0" : ""} flex-1`}>
+              <div className={`pb-7 ${i === schedule.length - 1 ? "pb-0" : ""} flex-1`}>
                 <div className="flex items-start justify-between gap-4">
                   <p className="text-base font-semibold text-white leading-tight group-hover:text-violet-300 transition-colors">
                     {label}
@@ -334,12 +311,12 @@ export default function Home() {
           style={{ background: "rgba(167,139,250,0.06)", border: "1px solid rgba(167,139,250,0.15)" }}>
           <div className="text-5xl shrink-0">📍</div>
           <div>
-            <p className="text-xs font-semibold tracking-widest uppercase mb-2" style={{ color: "#a78bfa" }}>Venue</p>
-            <h3 className="text-2xl font-bold text-white">Moscone Center West</h3>
-            <p className="mt-1 text-sm" style={{ color: "#a09ec0" }}>747 Howard St, San Francisco, CA 94103 · 15 min from SFO via BART</p>
+            <p className="text-xs font-semibold tracking-widest uppercase mb-2" style={{ color: primaryColor }}>Venue</p>
+            <h3 className="text-2xl font-bold text-white">{venue}</h3>
+            <p className="mt-1 text-sm" style={{ color: "#a09ec0" }}>{venueAddress}</p>
           </div>
           <div className="sm:ml-auto shrink-0">
-            <a href="https://maps.google.com/?q=Moscone+Center+West+San+Francisco" target="_blank" rel="noopener noreferrer"
+            <a href={venueMapsUrl} target="_blank" rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all"
               style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", color: "#e0deff" }}>
               Open in Maps ↗
@@ -357,13 +334,13 @@ export default function Home() {
           {/* Brand */}
           <div className="flex items-center gap-2.5 select-none">
             <LogoMark size={22} />
-            <span className="text-sm font-bold" style={{ color: "#a09ec0" }}>Summit 2026</span>
+            <span className="text-sm font-bold" style={{ color: "#a09ec0" }}>{name}</span>
           </div>
 
           <p className="text-xs text-center" style={{ color: "#4e4a6a" }}>
-            © 2026 Summit Events, Inc. · Organised by the Global Innovators Foundation ·{" "}
-            <a href="mailto:hello@summit2026.io" className="hover:text-violet-400 transition-colors">
-              hello@summit2026.io
+            © {year} {organizerName} ·{" "}
+            <a href={`mailto:${contactEmail}`} className="hover:text-violet-400 transition-colors">
+              {contactEmail}
             </a>
           </p>
 
@@ -371,7 +348,7 @@ export default function Home() {
           <div className="flex gap-5 text-xs" style={{ color: "#4e4a6a" }}>
             <a href="#" className="hover:text-violet-400 transition-colors">Privacy</a>
             <a href="#" className="hover:text-violet-400 transition-colors">Terms</a>
-            <a href="#" className="hover:text-violet-400 transition-colors">Contact</a>
+            <a href={`mailto:${contactEmail}`} className="hover:text-violet-400 transition-colors">Contact</a>
             <Link href="/scanner" className="hover:text-violet-400 transition-colors font-medium">Staff Portal</Link>
           </div>
         </div>

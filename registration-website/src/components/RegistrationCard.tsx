@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useId, FormEvent } from "react";
-import Image from "next/image";
+import { eventConfig } from "@config/event.config";
 
 // ─── Configuration ──────────────────────────────────────────────────────────
-// Replace this with your deployed Google Apps Script Web App URL.
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyc4SdIbPrl8yETiE57CK2ufiKOj6yUzfmRmvArvvqeLbdZ9RmnmFut77f8--HGu3I3kQ/exec";
+// The Apps Script URL is read from an environment variable — never hardcoded.
+// Set NEXT_PUBLIC_APPS_SCRIPT_URL in .env.local (see .env.example).
+const SCRIPT_URL = process.env.NEXT_PUBLIC_APPS_SCRIPT_URL ?? "";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 type FormState = "idle" | "loading" | "success" | "error";
@@ -144,7 +145,14 @@ export default function RegistrationCard() {
         method: "POST",
         // Google Apps Script requires "text/plain" to avoid CORS preflight
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ name: name.trim(), email: email.trim() }),
+        body: JSON.stringify({
+          action:       "register",
+          name:         name.trim(),
+          email:        email.trim(),
+          // Forward the prefix so Apps Script generates the correct ticket ID
+          // (e.g. "HCK-AB1234") regardless of what TICKET_PREFIX is set to in Code.gs.
+          ticketPrefix: eventConfig.ticketPrefix,
+        }),
       });
 
       if (!response.ok) {
@@ -213,12 +221,24 @@ export default function RegistrationCard() {
         <p className="text-xs" style={{ color: "var(--text-muted)" }}>
           Didn&apos;t receive it? Check your spam folder or contact{" "}
           <a
-            href="mailto:support@summit2026.io"
+            href={`mailto:${eventConfig.supportEmail}`}
             className="text-violet-400 underline underline-offset-2 hover:text-violet-300 transition-colors"
           >
-            support@summit2026.io
+            {eventConfig.supportEmail}
           </a>
         </p>
+
+        {/* Link back to official event website */}
+        {eventConfig.officialWebsiteUrl && (
+          <a
+            href={eventConfig.officialWebsiteUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-primary !w-auto !px-6 !py-2.5 !text-sm"
+          >
+            Visit Event Website ↗
+          </a>
+        )}
       </div>
     );
   }
@@ -232,14 +252,14 @@ export default function RegistrationCard() {
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold tracking-widest uppercase mb-5"
           style={{ background: "rgba(167,139,250,0.12)", border: "1px solid rgba(167,139,250,0.3)", color: "var(--accent)" }}>
           <span className="w-1.5 h-1.5 rounded-full bg-violet-400 animate-pulse" aria-hidden="true" />
-          Live Event · Sep 12, 2026
+          Live Event · {eventConfig.dateShort}
         </div>
 
         <h1 className="text-3xl font-bold text-white leading-tight tracking-tight">
-          Summit <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-fuchsia-400">2026</span>
+          {eventConfig.name}
         </h1>
         <p className="mt-2 text-sm leading-relaxed" style={{ color: "var(--text-muted)" }}>
-          The premier innovation conference. Secure your seat — limited spots remaining.
+          {eventConfig.registrationCardTagline}
         </p>
       </div>
 

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useCallback } from "react";
+import { eventConfig } from "@config/event.config";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type ScanResult = "success" | "duplicate" | "invalid" | null;
@@ -27,21 +28,48 @@ interface Props {
 }
 
 // ─── Ticket ID extractor ──────────────────────────────────────────────────────
-// Handles:  "TKT-ABC123"   (raw)
-// Handles:  "https://…?ticket=TKT-ABC123"   (URL param)
+// Resilience strategy (tried in order):
+//   1. Configured prefix match anywhere in the raw string  →  "HCK-AB1234"
+//   2. URL ?ticket= query param containing the prefix      →  https://…?ticket=HCK-AB1234
+//   3. Legacy TKT- fallback (backward compat with old QRs) →  "TKT-AB1234"
+//   4. Raw text fallback — return the trimmed+uppercased string and let the
+//      server decide; avoids silently swallowing ambiguous / unknown IDs.
 function extractTicketId(raw: string): string | null {
-  const direct = raw.match(/TKT-[A-Z0-9]+/i);
-  if (direct) return direct[0].toUpperCase();
+  if (!raw) return null;
+  const clean = raw.trim();
+
+  // Escape the prefix for use in a RegExp
+  const prefix  = (eventConfig.ticketPrefix || "TKT").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = new RegExp(`${prefix}-[A-Z0-9]+`, "i");
+
+  // ── Stage 1: direct match anywhere in the string ──
+  const directMatch = clean.match(pattern);
+  if (directMatch) return directMatch[0].toUpperCase();
+
+  // ── Stage 2: URL with ?ticket= param ──
   try {
-    const url   = new URL(raw);
+    const url   = new URL(clean);
     const param = url.searchParams.get("ticket");
     if (param) {
-      const m = param.match(/TKT-[A-Z0-9]+/i);
+      const m = param.match(pattern);
       if (m) return m[0].toUpperCase();
     }
-  } catch { /* not a URL */ }
+  } catch { /* not a URL — continue */ }
+
+  // ── Stage 3: legacy TKT- prefix (backward compat) ──
+  if ((eventConfig.ticketPrefix as string) !== "TKT") {
+    const legacyMatch = clean.match(/TKT-[A-Z0-9]+/i);
+    if (legacyMatch) return legacyMatch[0].toUpperCase();
+  }
+
+  // ── Stage 4: raw fallback — pass through and let the server validate ──
+  // Only pass through if it looks like a ticket ID (no spaces, reasonable length)
+  const trimmed = clean.toUpperCase();
+  if (trimmed.length <= 32 && !/\s/.test(trimmed)) return trimmed;
+
   return null;
 }
+
 
 // ─── Audio feedback (Web Audio API) ──────────────────────────────────────────
 function playTone(type: "success" | "duplicate" | "invalid") {

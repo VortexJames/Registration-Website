@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useState, useCallback } from "react";
 import { useGoogleLogin, googleLogout } from "@react-oauth/google";
 import ScannerView from "./ScannerView";
+import { eventConfig } from "@config/event.config";
 
 // ─── Configuration ───────────────────────────────────────────────────────────
-const SCRIPT_URL =
-  "https://script.google.com/macros/s/AKfycbyc4SdIbPrl8yETiE57CK2ufiKOj6yUzfmRmvArvvqeLbdZ9RmnmFut77f8--HGu3I3kQ/exec";
+// The Apps Script URL is read from an environment variable — never hardcoded.
+// Set NEXT_PUBLIC_APPS_SCRIPT_URL in .env.local (see .env.example).
+const SCRIPT_URL = process.env.NEXT_PUBLIC_APPS_SCRIPT_URL ?? "";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type Phase = "auth" | "verifying" | "denied" | "scanner";
@@ -88,7 +90,7 @@ function AuthScreen({
           <div className="flex flex-col items-center gap-3">
             <div
               className="w-16 h-16 rounded-2xl flex items-center justify-center"
-              style={{ background: "linear-gradient(135deg,#7c3aed 0%,#a78bfa 100%)", boxShadow: "0 0 40px rgba(124,58,237,0.4)" }}
+              style={{ background: `linear-gradient(135deg,${eventConfig.theme.primaryDark} 0%,${eventConfig.theme.primaryColor} 100%)`, boxShadow: `0 0 40px ${eventConfig.theme.primaryDark}66` }}
             >
               <svg width="32" height="32" viewBox="0 0 24 24" fill="none"
                 stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -100,8 +102,8 @@ function AuthScreen({
             </div>
             <div>
               <h1 className="text-2xl font-extrabold tracking-tight"
-                style={{ background: "linear-gradient(90deg,#a78bfa,#f0abfc)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-                Summit 2026
+                style={{ background: `linear-gradient(90deg,${eventConfig.theme.primaryColor},${eventConfig.theme.accentColor})`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+                {eventConfig.name}
               </h1>
               <p className="text-sm mt-1 font-medium" style={{ color: "#a09ec0" }}>Committee Check-In Portal</p>
             </div>
@@ -175,10 +177,10 @@ function DeniedScreen({ email, onSignOut }: { email: string; onSignOut: () => vo
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function ScannerPage() {
-  const [phase, setPhase]         = useState<Phase>("auth");
+  const [phase, setPhase]             = useState<Phase>("auth");
   const [isVerifying, setIsVerifying] = useState(false);
-  const [authError, setAuthError] = useState<string | null>(null);
-  const [session, setSession]     = useState<StaffSession | null>(null);
+  const [authError, setAuthError]     = useState<string | null>(null);
+  const [session, setSession]         = useState<StaffSession | null>(null);
 
   const login = useGoogleLogin({
     onSuccess: async (tokenResponse) => {
